@@ -1,0 +1,285 @@
+//===== Legacia RO Script (ported from Miracle-MMO) ===========
+//= Christmas Tree (server-wide community event)
+//===== Description: =========================================
+//= Players collect Christmas Ornaments (30094, custom item) and donate them to
+//= the Christmas Tree in Lutie (xmas 147,140, an invisible NPC on the
+//= big tree of the map). Every ornament counts toward
+//= ONE server-wide total. Each tree level reached gives EVERY
+//= player a drop rate bonus until the event ends.
+//=
+//= Ornament sources (db/import/map_drops.yml):
+//=   Lutie maps xmas_fild01 / xmas_dun01 / xmas_dun02 : 0.5%
+//=   (Legacia has no Horror Toy Factory instance, so the Lutie
+//=   rate is 5x Miracle's and the tree goals are halved.)
+//=
+//= Buff: SC_PERIOD_RECEIVEITEM_2ND (val1 = +drop %). Pre-re
+//= status db lacks it, so it is added in db/import/status.yml. It adds to
+//= Bubble Gum / VIP (they use other bonuses), and the server
+//= drop cap (drop_rate_cap 90%) still applies. Refreshed on
+//= login, on level up and daily at 04:00 with a 26 hour duration,
+//= so it disappears by itself after the event.
+//=
+//= Anti-abuse: there is no personal reward per ornament, only
+//= the shared buff, so farming on alts or buying ornaments just
+//= helps the whole server. Ornaments are taken before they are
+//= counted, and the count is re-checked after the input box.
+//=
+//= Commands: @tree (progress, your donations, top 10 donors)
+//=
+//= Table (auto-created in OnInit; run by hand if the DB user
+//= has no CREATE right):
+/*
+CREATE TABLE IF NOT EXISTS `xmas_tree_donor` (
+  `account_id` INT UNSIGNED NOT NULL,
+  `char_name` VARCHAR(30) NOT NULL,
+  `total` INT UNSIGNED NOT NULL DEFAULT 0,
+  `last_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`account_id`),
+  KEY `total` (`total`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+*/
+//= Next year: change the dates, then clear the old data:
+//=   TRUNCATE xmas_tree_donor;  and in game: @set $XMAS_TREE 0
+//=   (or the GM menu "Reset tree" on the NPC).
+//============================================================
+
+xmas,147,140,4	script	Christmas Tree#xmt	HIDDEN_NPC,{
+	callfunc "F_XmasTreeInfo";
+	.@n$ = "[Christmas Tree]";
+	.@st = callfunc("F_XmasTreeState");
+
+	if (getgmlevel() >= 99) {
+		next;
+		mes .@n$;
+		mes "GM menu.";
+		switch (select("Continue:^FF0000[GM] Reset tree to 0 and clear donors^000000:[GM] Add ornaments to the total")) {
+		case 2:
+			next;
+			mes .@n$;
+			mes "Really reset the whole tree?";
+			if (select("No:Yes, reset") == 2) {
+				$XMAS_TREE = 0;
+				query_sql("TRUNCATE TABLE `xmas_tree_donor`");
+				donpcevent "XmasTreeCore::OnRefreshName";
+				donpcevent "XmasTreeCore::OnApplyAll";
+				mes "Done.";
+			}
+			close;
+		case 3:
+			next;
+			mes .@n$;
+			mes "How many to add (does not count as anyone's donation)?";
+			input .@add, 1, 1000000;
+			.@old = $XMAS_TREE;
+			$XMAS_TREE += .@add;
+			callfunc "F_XmasTreeLevelCheck", .@old;
+			mes "Total is now " + F_InsertComma($XMAS_TREE) + ".";
+			close;
+		}
+	}
+
+	if (.@st == 0) {
+		next;
+		mes .@n$;
+		mes "The tree is not ready yet. Donations open on ^0066CC" + getvariableofnpc(.StartDay$, "XmasTreeCore") + "^000000 at 4:00 AM.";
+		close;
+	}
+	if (.@st == 2) {
+		next;
+		mes .@n$;
+		mes "The Christmas event is over. Thank you all for decorating the tree!";
+		close;
+	}
+
+	.@have = countitem(30094);
+	next;
+	mes .@n$;
+	if (.@have < 1) {
+		mes "Bring me " + getitemname(30094) + "s!";
+		mes "They drop from every monster in the ^0066CCLutie field and Toy Factory dungeons^000000.";
+		close;
+	}
+	mes "You have ^0066CC" + .@have + "^000000 " + getitemname(30094) + ".";
+	mes "How many will you hang on the tree?";
+	switch (select("All of them:Choose an amount:Not now")) {
+	case 1:
+		.@amt = .@have;
+		break;
+	case 2:
+		input .@amt, 1, .@have;
+		break;
+	default:
+		close;
+	}
+
+	// Re-check after the dialog: the bag may have changed meanwhile.
+	if (.@amt < 1 || countitem(30094) < .@amt || callfunc("F_XmasTreeState") != 1) {
+		next;
+		mes .@n$;
+		mes "Something changed. Please try again.";
+		close;
+	}
+
+	delitem 30094, .@amt; // stops the script here if it fails
+	.@old = $XMAS_TREE;
+	$XMAS_TREE += .@amt;
+	query_sql("INSERT INTO `xmas_tree_donor` (`account_id`,`char_name`,`total`) VALUES (" + getcharid(3) + ",'" + escape_sql(strcharinfo(0)) + "'," + .@amt + ") ON DUPLICATE KEY UPDATE `total` = `total` + " + .@amt + ", `char_name` = VALUES(`char_name`), `last_time` = NOW()");
+	specialeffect2 EF_ANGEL2;
+
+	next;
+	mes .@n$;
+	mes "Thank you! You hung ^0066CC" + .@amt + "^000000 ornaments.";
+	mes "Tree total: ^0066CC" + F_InsertComma($XMAS_TREE) + "^000000";
+	close2;
+	callfunc "F_XmasTreeLevelCheck", .@old;
+	end;
+}
+
+// ---------------------------------------------------------------
+// Core: config, buff refresh, level announcements, @tree
+// ---------------------------------------------------------------
+-	script	XmasTreeCore	-1,{
+	end;
+
+OnInit:
+	// Event window (event day starts 04:00). End day is the LAST day.
+	.StartDay$ = "2026-12-02";
+	.EndDay$ = "2026-12-31";
+
+	// Ornaments needed for each level, and the drop bonus (%) it gives.
+	// 50 levels: every 100 ornaments = +1% (Lv 1 = 100 -> +1%,
+	// Lv 50 = 5,000 -> +50%). Legacia: half of Miracle's 200 per level
+	// (owner 2026-12-02: small player base, no Horror Toy Factory).
+	.PerLevel = 100;
+	for (.@i = 1; .@i <= 50; .@i++) {
+		.Goal[.@i] = .@i * .PerLevel;
+		.Bonus[.@i] = .@i;
+	}
+	.MaxLv = getarraysize(.Goal) - 1;
+
+	query_sql("CREATE TABLE IF NOT EXISTS `xmas_tree_donor` ("
+		+ "`account_id` INT UNSIGNED NOT NULL,"
+		+ "`char_name` VARCHAR(30) NOT NULL,"
+		+ "`total` INT UNSIGNED NOT NULL DEFAULT 0,"
+		+ "`last_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+		+ "PRIMARY KEY (`account_id`),"
+		+ "KEY `total` (`total`)"
+		+ ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+	bindatcmd "tree", strnpcinfo(3) + "::OnTreeCmd";
+	donpcevent strnpcinfo(3) + "::OnRefreshName";
+	end;
+
+OnRefreshName:
+	.@lv = callfunc("F_XmasTreeLevel");
+	setnpcdisplay "Christmas Tree#xmt", "Christmas Tree Lv " + .@lv;
+	end;
+
+// Once a day at the 04:00 event-day reset: refresh the buff for
+// everyone online (26 h duration). On the first day after the event
+// this run removes it instead.
+OnClock0400:
+	donpcevent strnpcinfo(3) + "::OnApplyAll";
+	end;
+
+// 20:00 daily progress reminder while the event runs
+OnClock2000:
+	if (callfunc("F_XmasTreeState") != 1)
+		end;
+	.@lv = callfunc("F_XmasTreeLevel");
+	if (.@lv >= .MaxLv)
+		announce "[Christmas Tree] The tree is fully decorated! Everyone has +" + .Bonus[.MaxLv] + "% drop rate until the event ends.", bc_all, 0x66FF99;
+	else
+		announce "[Christmas Tree] " + F_InsertComma($XMAS_TREE) + " / " + F_InsertComma(.Goal[.@lv + 1]) + " ornaments for Lv " + (.@lv + 1) + " (+" + .Bonus[.@lv + 1] + "% drop for the whole server). Donate at the big tree in Lutie! Type @tree to see progress.", bc_all, 0x66FF99;
+	end;
+
+OnApplyAll:
+	addrid 0;
+	callfunc "F_XmasTreeBuff";
+	end;
+
+OnPCLoginEvent:
+	callfunc "F_XmasTreeBuff";
+	end;
+
+OnTreeCmd:
+	callfunc "F_XmasTreeInfo";
+	query_sql("SELECT `total` FROM `xmas_tree_donor` WHERE `account_id` = " + getcharid(3), .@mine);
+	mes "Your donations (this account): ^0066CC" + F_InsertComma(.@mine) + "^000000";
+	next;
+	query_sql("SELECT `char_name`, `total` FROM `xmas_tree_donor` ORDER BY `total` DESC, `last_time` ASC LIMIT 10", .@name$, .@tot);
+	mes "[Top Donors]";
+	if (getarraysize(.@name$) == 0)
+		mes "Nobody has donated yet.";
+	for (.@i = 0; .@i < getarraysize(.@name$); .@i++)
+		mes (.@i + 1) + ". " + .@name$[.@i] + " - " + F_InsertComma(.@tot[.@i]);
+	close;
+}
+
+// 0 = not started, 1 = running, 2 = over
+function	script	F_XmasTreeState	{
+	.@today$ = gettimestr("%Y-%m-%d", 21, gettimetick(2) - 4 * 3600);
+	if (.@today$ < getvariableofnpc(.StartDay$, "XmasTreeCore"))
+		return 0;
+	if (.@today$ > getvariableofnpc(.EndDay$, "XmasTreeCore"))
+		return 2;
+	return 1;
+}
+
+function	script	F_XmasTreeLevel	{
+	.@max = getvariableofnpc(.MaxLv, "XmasTreeCore");
+	for (.@lv = .@max; .@lv > 0; .@lv--)
+		if ($XMAS_TREE >= getvariableofnpc(.Goal[.@lv], "XmasTreeCore"))
+			break;
+	return .@lv;
+}
+
+// Give / refresh / remove the drop buff on the attached player.
+function	script	F_XmasTreeBuff	{
+	.@lv = callfunc("F_XmasTreeLevel");
+	if (callfunc("F_XmasTreeState") == 1 && .@lv > 0) {
+		sc_start SC_PERIOD_RECEIVEITEM_2ND, 93600000, getvariableofnpc(.Bonus[.@lv], "XmasTreeCore");
+	} else if (callfunc("F_XmasTreeState") == 2 || .@lv == 0) {
+		// Nothing else on Legacia uses this status, so it is safe to end.
+		sc_end SC_PERIOD_RECEIVEITEM_2ND;
+	}
+	return;
+}
+
+// Call after the total went up. getarg(0) = total before.
+function	script	F_XmasTreeLevelCheck	{
+	.@old = getarg(0);
+	.@max = getvariableofnpc(.MaxLv, "XmasTreeCore");
+	for (.@lv = .@max; .@lv > 0; .@lv--)
+		if (.@old >= getvariableofnpc(.Goal[.@lv], "XmasTreeCore"))
+			break;
+	.@new = callfunc("F_XmasTreeLevel");
+	if (.@new <= .@lv)
+		return;
+	.@b = getvariableofnpc(.Bonus[.@new], "XmasTreeCore");
+	announce "[Christmas Tree] The tree reached Lv " + .@new + "! Everyone on the server now gets +" + .@b + "% drop rate until the event ends!", bc_all, 0xFFD700;
+	donpcevent "XmasTreeCore::OnRefreshName";
+	donpcevent "XmasTreeCore::OnApplyAll";
+	return;
+}
+
+// Progress text shared by the NPC and @tree (opens a dialog).
+function	script	F_XmasTreeInfo	{
+	.@lv = callfunc("F_XmasTreeLevel");
+	.@max = getvariableofnpc(.MaxLv, "XmasTreeCore");
+	mes "[Christmas Tree]";
+	mes "Tree level: ^0066CC" + .@lv + " / " + .@max + "^000000";
+	if (.@lv > 0)
+		mes "Server drop bonus now: ^00AA00+" + getvariableofnpc(.Bonus[.@lv], "XmasTreeCore") + "%^000000";
+	else
+		mes "Server drop bonus now: ^FF0000none yet^000000";
+	if (.@lv < .@max) {
+		.@goal = getvariableofnpc(.Goal[.@lv + 1], "XmasTreeCore");
+		mes "Ornaments: ^0066CC" + F_InsertComma($XMAS_TREE) + " / " + F_InsertComma(.@goal) + "^000000";
+		mes "Next level: ^00AA00+" + getvariableofnpc(.Bonus[.@lv + 1], "XmasTreeCore") + "%^000000 drop for everyone";
+	} else {
+		mes "Ornaments: ^0066CC" + F_InsertComma($XMAS_TREE) + "^000000 (fully decorated!)";
+	}
+	mes "Event: " + getvariableofnpc(.StartDay$, "XmasTreeCore") + " ~ " + getvariableofnpc(.EndDay$, "XmasTreeCore");
+	return;
+}

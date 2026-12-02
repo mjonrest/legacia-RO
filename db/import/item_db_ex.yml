@@ -336,3 +336,10 @@ Body:
     Weight: 10
     Script: |
        callfunc("Claw_Machine_Gacha",1);
+  - Id: 30094
+    # Custom item (same ID as Miracle-MMO): Christmas Tree event donation
+    # item (npc/miracle/xmas_tree.txt), only drops from db/import/map_drops.yml.
+    AegisName: Xmas_Tree_Ornament
+    Name: Christmas Ornament
+    Type: Etc
+    Weight: 1
