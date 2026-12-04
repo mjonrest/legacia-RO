@@ -83,7 +83,9 @@ prontera,168,186,4	script	Hunting Board	4_BOARD3,{
 			mes "picked for your Base Level.";
 			mes "Kill the monsters, then come back";
 			mes "to turn them in for ^0055FFBase/Job EXP^000000";
-			mes "(" + .exp_pct + "% of your next level each).";
+			mes "(" + .exp_pct + "% of your next level each)";
+			mes "and ^0055FFWeapon Mastery EXP^000000 (" + .wm_pct + "% of";
+			mes "your weapon's next mastery level).";
 			mes " ";
 			mes "You can turn in ^0055FF" + .daily_max + " missions a day^000000";
 			mes "per account and per computer.";
@@ -125,6 +127,20 @@ S_ExpRate:
 	if (.@er_buff > 0)
 		.@er_rate = .@er_rate * (100 + .@er_buff) / 100;
 	return .@er_rate;
+
+// Weapon Mastery EXP reward: getarg(1) % of the EXP needed for the
+// player's current level of mastery getarg(0), times rate getarg(2).
+// Returns EXP added (0 if no weapon or max level). Uses F_WM_AddExp
+// in weapon_mastery.txt (carries over into the next level).
+S_GiveWM:
+	.@gw_M$ = getarg(0);
+	if (.@gw_M$ == "" || getarg(1) <= 0)
+		return 0;
+	.@gw_lv = getd(.@gw_M$ + "Master");
+	if (.@gw_lv >= getvariableofnpc(.MaxMastery, "PCSTATCALC"))
+		return 0;
+	.@gw_need = getvariableofnpc(.NeededExp[.@gw_lv], "PCSTATCALC");
+	return callfunc("F_WM_AddExp", .@gw_M$, .@gw_need * getarg(1) / 100 * getarg(2) / 100);
 
 // Today's date as YYYYMMDD.
 S_Today:
@@ -251,6 +267,8 @@ S_TurnIn:
 	.@t_bexp = 0;
 	.@t_jexp = 0;
 	.@t_bonus = 0;
+	.@t_wm$ = callfunc("F_WM_HandMastery"); // mastery of the right-hand weapon
+	.@t_wexp = 0;
 	for (.@t_i = 0; .@t_i < .slots; .@t_i++) {
 		if (!HM_MOB[.@t_i])
 			continue;
@@ -268,6 +286,7 @@ S_TurnIn:
 		.@t_jexp += .@t_j;
 		if (.@t_b > 0 || .@t_j > 0)
 			getexp2 .@t_b, .@t_j;
+		.@t_wexp += callsub(S_GiveWM, .@t_wm$, .wm_pct, .@t_rate);
 		.@t_got++;
 		HM_MOB[.@t_i] = 0;
 		if (.@t_done == .daily_max)
@@ -291,6 +310,7 @@ S_TurnIn:
 		.@t_j = NextJobExp * .bonus_exp_pct / 100 * .@t_rate / 100;
 		if (.@t_b > 0 || .@t_j > 0)
 			getexp2 .@t_b, .@t_j;
+		.@t_wexp += callsub(S_GiveWM, .@t_wm$, .bonus_wm_pct, .@t_rate);
 		if (.bonus_item)
 			getitem .bonus_item, .bonus_amt;
 	}
@@ -298,12 +318,16 @@ S_TurnIn:
 	mes "^00AA00" + .@t_got + " mission" + (.@t_got > 1 ? "s" : "") + " turned in!^000000";
 	mes "+" + callfunc("F_InsertComma", .@t_bexp) + " Base EXP";
 	mes "+" + callfunc("F_InsertComma", .@t_jexp) + " Job EXP";
+	if (.@t_wexp > 0)
+		mes "+" + callfunc("F_InsertComma", .@t_wexp) + " " + .@t_wm$ + " Mastery EXP";
+	else if (.wm_pct > 0 && .@t_wm$ == "")
+		mes "^777777(Equip a weapon to also get Mastery EXP.)^000000";
 	if (.@t_rate != 100)
 		mes "^FF6060(EXP event: x" + (.@t_rate / 100) + "." + (.@t_rate % 100 / 10) + " EXP)^000000";
 	if (.@t_bonus) {
 		mes " ";
 		mes "^0055FFAll " + .daily_max + " missions done today!^000000";
-		mes "Bonus: +" + .bonus_exp_pct + "% Base/Job EXP";
+		mes "Bonus: +" + .bonus_exp_pct + "% Base/Job/Mastery EXP";
 		if (.bonus_item)
 			mes "and " + .bonus_amt + "x " + getitemname(.bonus_item) + ".";
 	}
@@ -455,6 +479,8 @@ OnInit:
 	.daily_max = 10;         // missions per day, per account AND per Gepard device (max 99)
 	.exp_pct = 5;            // % of next Base/Job level EXP per mission
 	.bonus_exp_pct = 10;     // extra % EXP when all .daily_max missions are done
+	.wm_pct = 5;             // % of the weapon's next Mastery level EXP per mission (0 = off)
+	.bonus_wm_pct = 10;      // extra % Mastery EXP when all .daily_max missions are done
 	.bonus_item = 12259;     // Miracle Tonic, 0 = none
 	.bonus_amt = 1;
 	.kill_min = 40;          // kills needed per mission, rounded to 10

@@ -928,6 +928,11 @@ OnNPCKillEvent:
 
 	callsub L_AddExp, .@M$, .@bonus;
 
+	// The killer's own autohunt penalty also lowers the party share
+	// (F_WM_AddExp applies each receiver's own penalty separately).
+	if (isautohunting())
+		.@bonus = .@bonus * getbattleflag("autohunt_mastery_rate") / 100;
+
 
 	//=========================================================
 	// PARTY SHARE
@@ -1006,49 +1011,7 @@ OnNPCKillEvent:
 
 L_AddExp:
 
-	.@sub_M$ = getarg(0);
-
-	.@master = getd(
-		.@sub_M$ + "Master"
-	);
-
-	if (.MaxMastery > .@master) {
-
-		// Mastery EXP rate while using @autohunt
-		if (isautohunting())
-			.@bonus = .@bonus * getbattleflag("autohunt_mastery_rate") / 100;
-
-		setd
-			.@sub_M$ + "Exp",
-		getd(.@sub_M$ + "Exp") + getarg(1);
-	//	dispbottom "exp :"+getarg(1)+" pts.";
-
-
-		//=====================================================
-		// LEVEL UP
-		//=====================================================
-
-		if (getd(.@sub_M$ + "Exp") > .NeededExp[.@master]) {
-
-			setd
-				.@sub_M$ + "Master",
-				.@master + 1;
-
-			announce
-				.@sub_M$
-				+ " Mastery has advanced to Lv "
-				+ (.@master + 1)
-				+ "!",
-				bc_blue | bc_self;
-
-			setd
-				.@sub_M$ + "Exp",
-				0;
-
-			callfunc("WM_Refresh");
-		}
-	}
-
+	callfunc "F_WM_AddExp", getarg(0), getarg(1);
 	return;
 
 
@@ -1153,6 +1116,61 @@ OnInit:
 	);
 
 	end;
+}
+
+//=============================================================
+// F_WM_AddExp(<mastery name$>, <exp>)
+// Adds mastery EXP to the attached player. EXP past the level's
+// requirement carries into the next level (several level-ups at
+// once are possible); at max level the bar stays at 0. Applies
+// autohunt_mastery_rate when the player is autohunting.
+// Returns the EXP actually added (after the autohunt penalty).
+// Used by kills (PCSTATCALC) and the Hunting Board.
+//=============================================================
+function	script	F_WM_AddExp	{
+	.@M$ = getarg(0);
+	.@add = getarg(1);
+	if (.@M$ == "" || .@add <= 0)
+		return 0;
+	.@max = getvariableofnpc(.MaxMastery, "PCSTATCALC");
+	.@lv = getd(.@M$ + "Master");
+	if (.@lv >= .@max)
+		return 0;
+
+	// Mastery EXP rate while using @autohunt
+	if (isautohunting())
+		.@add = .@add * getbattleflag("autohunt_mastery_rate") / 100;
+	if (.@add <= 0)
+		return 0;
+
+	.@exp = getd(.@M$ + "Exp") + .@add;
+	.@old = .@lv;
+	while (.@lv < .@max) {
+		.@need = getvariableofnpc(.NeededExp[.@lv], "PCSTATCALC");
+		if (.@exp < .@need)
+			break;
+		.@exp -= .@need;
+		.@lv++;
+	}
+	if (.@lv >= .@max)
+		.@exp = 0;
+
+	setd .@M$ + "Master", .@lv;
+	setd .@M$ + "Exp", .@exp;
+
+	if (.@lv > .@old) {
+		announce .@M$ + " Mastery has advanced to Lv " + .@lv + "!", bc_blue | bc_self;
+		callfunc("WM_Refresh");
+	}
+	return .@add;
+}
+
+// Mastery name of the attached player's right-hand weapon, "" if none.
+function	script	F_WM_HandMastery	{
+	.@id = getequipid(EQI_HAND_R);
+	if (.@id <= 0)
+		return "";
+	return callfunc("F_WM_type", getiteminfo(.@id, 11), .@id);
 }
 
 prontera,147,170,5	script	Weapon Mastery Guide	4_M_SAGE_C,{
