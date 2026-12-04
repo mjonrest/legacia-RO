@@ -2214,8 +2214,13 @@ enum e_hat_effects : int16{
 #define HAT_EF_AURA_PACK_BASE 2000
 #define AURA_PACK_MAX 299
 
+// Legacia custom costume effects (client HatEffectIDs.lub entries, e.g. 314-316 for the
+// Blood Moon / Nature Spirit / Seraph garments). Kept apart from the aura range above.
+#define HAT_EF_COSTUME_MIN 300
+#define HAT_EF_COSTUME_MAX 999
+
 static inline bool hateffect_id_valid( int32 effectID ){
-	return ( effectID > HAT_EF_MIN && effectID < HAT_EF_MAX ) || ( effectID >= HAT_EF_CUSTOM_MIN && effectID <= HAT_EF_CUSTOM_MAX );
+	return ( effectID > HAT_EF_MIN && effectID < HAT_EF_MAX ) || ( effectID >= HAT_EF_CUSTOM_MIN && effectID <= HAT_EF_CUSTOM_MAX ) || ( effectID >= HAT_EF_COSTUME_MIN && effectID <= HAT_EF_COSTUME_MAX );
 }
 
 enum e_convertpcinfo_type : uint8 {
