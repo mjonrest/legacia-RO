@@ -1,0 +1,189 @@
+//===== Legacia RO Script ====================================
+//= Seasonal Town Weather
+//===== Description: =========================================
+//= Every town gets weather that follows the season (server time):
+//=   Winter  Dec - Feb : snow (covers Christmas)
+//=   Spring  Mar - May : sakura petals
+//=   Summer  Jun - Aug : clear sky (set .Weather[2] below to change)
+//=   Autumn  Sep - Nov : falling leaves
+//=   New Year Dec 31 + Jan 1 : fireworks added in .FireworkTowns$
+//=
+//= Checked at server start, on @reloadscript and every midnight.
+//= When the season changes, players already standing in a town get
+//= the new effect at once; the old one may stay on their screen until
+//= they change map or relog (it is a client side effect).
+//=
+//= GM command (level 99):
+//=   @seasonweather                 show current state
+//=   @seasonweather auto            follow the calendar (default)
+//=   @seasonweather off             no weather in any town
+//=   @seasonweather winter|spring|summer|autumn|newyear
+//=                                  force one season until "auto"
+//= The choice is kept in $SeasonWeather$ (survives restarts).
+//=
+//= Weather is drawn by the client only, so the server cost is a
+//= few mapflags. Ported from Miracle-MMO. Old npc/miracle/weather.txt stays unloaded.
+//= Script only, no source changes. Apply with @reloadscript.
+//============================================================
+
+-	script	SeasonWeather	-1,{
+OnInit:
+	// Towns that get seasonal weather. Maps not loaded on this server are skipped.
+	// xmas (Lutie) is left out on purpose: it is always winter there.
+	setarray .Towns$,
+		"prontera","izlude","alberta","aldebaran","geffen","payon","pay_arche","morocc","moc_ruins",
+		"comodo","yuno","einbroch","einbech","lighthalzen","hugel","rachel","veins","umbala",
+		"amatsu","gonryun","louyang","ayothaya","niflheim","brasilis","dewata","malangdo","malaya",
+		"eclage","mora","dicastes01","lasagna","wolfvill","izlude_a","izlude_b","izlude_c","izlude_d";
+
+	// Weather per season: 0 winter, 1 spring, 2 summer, 3 autumn. 0 = clear sky.
+	// Other choices: mf_clouds, mf_clouds2, mf_fog.
+	setarray .Weather, mf_snow, mf_sakura, 0, mf_leaves;
+	setarray .SeasonName$, "Winter", "Spring", "Summer", "Autumn";
+
+	// New Year fireworks (Dec 31 and Jan 1). They loop with sound, so keep the list short.
+	.NewYearFireworks = 1;
+	setarray .FireworkTowns$, "prontera";
+
+	// Every weather flag this script manages (cleared when not wanted).
+	setarray .Managed, mf_snow, mf_sakura, mf_leaves, mf_clouds, mf_clouds2, mf_fog, mf_fireworks;
+
+	bindatcmd "seasonweather", strnpcinfo(3) + "::OnCmd", 99, 99;
+
+	.Applied$ = "";
+	callsub S_Apply;
+	end;
+
+OnClock0000:
+	callsub S_Apply;
+	end;
+
+OnCmd:
+	if (.@atcmd_numparameters > 0) {
+		.@arg$ = strtolower(.@atcmd_parameters$[0]);
+		if (.@arg$ == "auto")
+			$SeasonWeather$ = "";
+		else if (.@arg$ == "off" || .@arg$ == "winter" || .@arg$ == "spring" || .@arg$ == "summer" || .@arg$ == "autumn" || .@arg$ == "newyear")
+			$SeasonWeather$ = .@arg$;
+		else {
+			message strcharinfo(0), "[Weather] Usage: @seasonweather {auto|off|winter|spring|summer|autumn|newyear}";
+			end;
+		}
+		callsub S_Apply;
+	}
+	message strcharinfo(0), "[Weather] Mode: " + ($SeasonWeather$ == "" ? "auto (calendar)" : $SeasonWeather$) + ". Now showing: " + .Applied$ + ".";
+	end;
+
+// Work out what should be showing, then set/remove town mapflags.
+S_Apply:
+	.@month = gettime(DT_MONTH);
+	.@day = gettime(DT_DAYOFMONTH);
+	.@mode$ = $SeasonWeather$;
+	.@newyear = 0;
+
+	if (.@mode$ == "off") {
+		.@flag = 0;
+		.@key$ = "off";
+	} else {
+		if (.@mode$ == "winter" || .@mode$ == "newyear")
+			.@season = 0;
+		else if (.@mode$ == "spring")
+			.@season = 1;
+		else if (.@mode$ == "summer")
+			.@season = 2;
+		else if (.@mode$ == "autumn")
+			.@season = 3;
+		else if (.@month >= MARCH && .@month <= MAY)
+			.@season = 1;
+		else if (.@month >= JUNE && .@month <= AUGUST)
+			.@season = 2;
+		else if (.@month >= SEPTEMBER && .@month <= NOVEMBER)
+			.@season = 3;
+		else
+			.@season = 0; // December, January, February
+
+		if (.@mode$ == "newyear")
+			.@newyear = 1;
+		else if (.@mode$ == "" && .NewYearFireworks) {
+			if (.@month == DECEMBER && .@day == 31)
+				.@newyear = 1;
+			if (.@month == JANUARY && .@day == 1)
+				.@newyear = 1;
+		}
+
+		.@flag = .Weather[.@season];
+		.@key$ = .SeasonName$[.@season] + (.@newyear ? " + New Year fireworks" : "");
+	}
+
+	// Nothing changed since last check: don't resend effects.
+	if (.@key$ == .Applied$)
+		return;
+
+	.@ntown = getarraysize(.Towns$);
+	.@nflag = getarraysize(.Managed);
+	for (.@t = 0; .@t < .@ntown; .@t++) {
+		.@map$ = .Towns$[.@t];
+		if (getmapusers(.@map$) < 0)
+			continue; // map not on this server
+
+		.@fw = 0;
+		if (.@newyear && inarray(.FireworkTowns$, .@map$) >= 0)
+			.@fw = 1;
+
+		for (.@f = 0; .@f < .@nflag; .@f++) {
+			.@mf = .Managed[.@f];
+			.@want = 0;
+			if (.@mf == .@flag && .@flag != 0)
+				.@want = 1;
+			if (.@mf == mf_fireworks && .@fw)
+				.@want = 1;
+
+			.@has = getmapflag(.@map$, .@mf);
+			if (.@want && !.@has) {
+				setmapflag .@map$, .@mf;
+				callsub S_Live, .@map$, .@mf, 1;
+			} else if (!.@want && .@has) {
+				removemapflag .@map$, .@mf;
+				callsub S_Live, .@map$, .@mf, 0;
+			}
+		}
+	}
+
+	.Applied$ = .@key$;
+	debugmes "[SeasonWeather] Towns now: " + .@key$;
+	return;
+
+// Show (1) or remove (0) a weather effect for players already in the town.
+// getarg(0) map, getarg(1) mapflag, getarg(2) add/remove
+S_Live:
+	.@lmap$ = getarg(0);
+	.@lmf = getarg(1);
+	.@add = getarg(2);
+
+	deletearray .@eff;
+	switch (.@lmf) {
+	case mf_snow:      setarray .@eff, EF_SNOW; break;
+	case mf_sakura:    setarray .@eff, EF_SAKURA; break;
+	case mf_leaves:    setarray .@eff, EF_MAPLE; break;
+	case mf_clouds:    setarray .@eff, EF_CLOUD3; break;
+	case mf_clouds2:   setarray .@eff, EF_CLOUD5; break;
+	case mf_fog:       setarray .@eff, EF_CLOUD4; break;
+	case mf_fireworks: setarray .@eff, EF_POKJUK, EF_THROWITEM2, EF_POKJUK_SOUND; break;
+	default: return;
+	}
+
+	.@n = getmapunits(BL_PC, .@lmap$, .@gid);
+	.@ne = getarraysize(.@eff);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@name$ = rid2name(.@gid[.@i]);
+		if (.@name$ == "")
+			continue;
+		for (.@e = 0; .@e < .@ne; .@e++) {
+			if (.@add)
+				specialeffect2 .@eff[.@e], SELF, .@name$;
+			else
+				removespecialeffect2 .@eff[.@e], SELF, .@name$;
+		}
+	}
+	return;
+}
