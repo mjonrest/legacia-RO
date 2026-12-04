@@ -5,15 +5,17 @@
 //= the Christmas Tree in Lutie (xmas 147,140, an invisible NPC on the
 //= big tree of the map). Every ornament counts toward
 //= ONE server-wide total. Each tree level reached gives EVERY
-//= player a drop rate bonus until the event ends.
+//= player an EXP and drop rate bonus until the event ends
+//= (Legacia: max +100% EXP and +50% drop).
 //=
 //= Ornament sources (db/import/map_drops.yml):
 //=   Lutie maps xmas_fild01 / xmas_dun01 / xmas_dun02 : 0.5%
 //=   (Legacia has no Horror Toy Factory instance, so the Lutie
 //=   rate is 5x Miracle's and the tree goals are halved.)
 //=
-//= Buff: SC_PERIOD_RECEIVEITEM_2ND (val1 = +drop %). Pre-re
-//= status db lacks it, so it is added in db/import/status.yml. It adds to
+//= Buffs: SC_PERIOD_RECEIVEITEM_2ND (val1 = +drop %) and
+//= SC_PERIOD_PLUSEXP_2ND (val1 = +base/job EXP %). Pre-re
+//= status db lacks them, so it is added in db/import/status.yml. It adds to
 //= Bubble Gum / VIP (they use other bonuses), and the server
 //= drop cap (drop_rate_cap 90%) still applies. Refreshed on
 //= login, on level up and daily at 04:00 with a 26 hour duration,
@@ -146,14 +148,15 @@ OnInit:
 	.StartDay$ = "2026-12-02";
 	.EndDay$ = "2026-12-31";
 
-	// Ornaments needed for each level, and the drop bonus (%) it gives.
+	// Ornaments needed for each level, and the drop / EXP bonus (%) it gives.
 	// 50 levels: every 100 ornaments = +1% (Lv 1 = 100 -> +1%,
 	// Lv 50 = 5,000 -> +50%). Legacia: half of Miracle's 200 per level
 	// (owner 2026-12-02: small player base, no Horror Toy Factory).
 	.PerLevel = 100;
 	for (.@i = 1; .@i <= 50; .@i++) {
 		.Goal[.@i] = .@i * .PerLevel;
-		.Bonus[.@i] = .@i;
+		.Bonus[.@i] = .@i;        // drop: +1% per level, max +50%
+		.ExpBonus[.@i] = .@i * 2; // EXP: +2% per level, max +100% (owner 2026-12-04)
 	}
 	.MaxLv = getarraysize(.Goal) - 1;
 
@@ -188,9 +191,9 @@ OnClock2000:
 		end;
 	.@lv = callfunc("F_XmasTreeLevel");
 	if (.@lv >= .MaxLv)
-		announce "[Christmas Tree] The tree is fully decorated! Everyone has +" + .Bonus[.MaxLv] + "% drop rate until the event ends.", bc_all, 0x66FF99;
+		announce "[Christmas Tree] The tree is fully decorated! Everyone has +" + .ExpBonus[.MaxLv] + "% EXP and +" + .Bonus[.MaxLv] + "% drop rate until the event ends.", bc_all, 0x66FF99;
 	else
-		announce "[Christmas Tree] " + F_InsertComma($XMAS_TREE) + " / " + F_InsertComma(.Goal[.@lv + 1]) + " ornaments for Lv " + (.@lv + 1) + " (+" + .Bonus[.@lv + 1] + "% drop for the whole server). Donate at the big tree in Lutie! Type @tree to see progress.", bc_all, 0x66FF99;
+		announce "[Christmas Tree] " + F_InsertComma($XMAS_TREE) + " / " + F_InsertComma(.Goal[.@lv + 1]) + " ornaments for Lv " + (.@lv + 1) + " (+" + .ExpBonus[.@lv + 1] + "% EXP, +" + .Bonus[.@lv + 1] + "% drop for the whole server). Donate at the big tree in Lutie! Type @tree to see progress.", bc_all, 0x66FF99;
 	end;
 
 OnApplyAll:
@@ -234,14 +237,16 @@ function	script	F_XmasTreeLevel	{
 	return .@lv;
 }
 
-// Give / refresh / remove the drop buff on the attached player.
+// Give / refresh / remove the EXP and drop buffs on the attached player.
 function	script	F_XmasTreeBuff	{
 	.@lv = callfunc("F_XmasTreeLevel");
 	if (callfunc("F_XmasTreeState") == 1 && .@lv > 0) {
 		sc_start SC_PERIOD_RECEIVEITEM_2ND, 93600000, getvariableofnpc(.Bonus[.@lv], "XmasTreeCore");
+		sc_start SC_PERIOD_PLUSEXP_2ND, 93600000, getvariableofnpc(.ExpBonus[.@lv], "XmasTreeCore");
 	} else if (callfunc("F_XmasTreeState") == 2 || .@lv == 0) {
-		// Nothing else on Legacia uses this status, so it is safe to end.
+		// Nothing else on Legacia uses these statuses, so it is safe to end.
 		sc_end SC_PERIOD_RECEIVEITEM_2ND;
+		sc_end SC_PERIOD_PLUSEXP_2ND;
 	}
 	return;
 }
@@ -257,7 +262,7 @@ function	script	F_XmasTreeLevelCheck	{
 	if (.@new <= .@lv)
 		return;
 	.@b = getvariableofnpc(.Bonus[.@new], "XmasTreeCore");
-	announce "[Christmas Tree] The tree reached Lv " + .@new + "! Everyone on the server now gets +" + .@b + "% drop rate until the event ends!", bc_all, 0xFFD700;
+	announce "[Christmas Tree] The tree reached Lv " + .@new + "! Everyone on the server now gets +" + getvariableofnpc(.ExpBonus[.@new], "XmasTreeCore") + "% EXP and +" + .@b + "% drop rate until the event ends!", bc_all, 0xFFD700;
 	donpcevent "XmasTreeCore::OnRefreshName";
 	donpcevent "XmasTreeCore::OnApplyAll";
 	return;
@@ -270,13 +275,13 @@ function	script	F_XmasTreeInfo	{
 	mes "[Christmas Tree]";
 	mes "Tree level: ^0066CC" + .@lv + " / " + .@max + "^000000";
 	if (.@lv > 0)
-		mes "Server drop bonus now: ^00AA00+" + getvariableofnpc(.Bonus[.@lv], "XmasTreeCore") + "%^000000";
+		mes "Server bonus now: ^00AA00+" + getvariableofnpc(.ExpBonus[.@lv], "XmasTreeCore") + "% EXP, +" + getvariableofnpc(.Bonus[.@lv], "XmasTreeCore") + "% drop^000000";
 	else
-		mes "Server drop bonus now: ^FF0000none yet^000000";
+		mes "Server bonus now: ^FF0000none yet^000000";
 	if (.@lv < .@max) {
 		.@goal = getvariableofnpc(.Goal[.@lv + 1], "XmasTreeCore");
 		mes "Ornaments: ^0066CC" + F_InsertComma($XMAS_TREE) + " / " + F_InsertComma(.@goal) + "^000000";
-		mes "Next level: ^00AA00+" + getvariableofnpc(.Bonus[.@lv + 1], "XmasTreeCore") + "%^000000 drop for everyone";
+		mes "Next level: ^00AA00+" + getvariableofnpc(.ExpBonus[.@lv + 1], "XmasTreeCore") + "% EXP, +" + getvariableofnpc(.Bonus[.@lv + 1], "XmasTreeCore") + "% drop^000000 for everyone";
 	} else {
 		mes "Ornaments: ^0066CC" + F_InsertComma($XMAS_TREE) + "^000000 (fully decorated!)";
 	}

@@ -57,3 +57,13 @@ Body:
       NoBanishingBuster: true
       NoClearance: true
       SendVal1: true
+  # Christmas Tree event EXP buff (pc.cpp adds val1 to base and job EXP).
+  - Status: Period_Plusexp_2nd
+    Icon: EFST_PERIOD_PLUSEXP_2ND
+    Flags:
+      NoRemoveOnDead: true
+      NoClearbuff: true
+      NoDispell: true
+      NoBanishingBuster: true
+      NoClearance: true
+      SendVal1: true
