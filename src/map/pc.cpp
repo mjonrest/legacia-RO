@@ -9956,8 +9956,8 @@ static void pc_calcexp(map_session_data *sd, t_exp *base_exp, t_exp *job_exp, bl
 	if (sd->sc.getSCE(SC_JEXPBOOST))
 		bonus += sd->sc.getSCE(SC_JEXPBOOST)->val1;
 
-	if (sd->sc.getSCE(SC_PERIOD_PLUSEXP_2ND))	// Increase Jexp as well
-		bonus += sd->sc.getSCE(SC_PERIOD_PLUSEXP_2ND)->val1;
+	// SC_PERIOD_PLUSEXP_2ND is already in bonus from the base EXP part above,
+	// so it raises job EXP too. Adding it again here counted it twice (Legacia).
 
 	if (*job_exp) {
 		t_exp exp = (t_exp)(*job_exp + ((double)*job_exp * ((bonus + vip_bonus_job) / 100.)));

@@ -42,3 +42,22 @@
 Header:
   Type: MAP_DROP_DB
   Version: 2
+
+Body:
+  # Christmas Tree event (npc/miracle/xmas_tree.txt): Christmas Ornament
+  # (30094, custom) 0.5% from every monster in Lutie. Remove after the event.
+  - Map: xmas_fild01
+    GlobalDrops:
+      - Index: 0
+        Item: Xmas_Tree_Ornament   # 0.5%
+        Rate: 500
+  - Map: xmas_dun01
+    GlobalDrops:
+      - Index: 0
+        Item: Xmas_Tree_Ornament   # 0.5%
+        Rate: 500
+  - Map: xmas_dun02
+    GlobalDrops:
+      - Index: 0
+        Item: Xmas_Tree_Ornament   # 0.5%
+        Rate: 500
