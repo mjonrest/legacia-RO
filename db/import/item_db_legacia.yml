@@ -254,6 +254,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Top: true
+    ArmorLevel: 1
     View: 3080
   - Id: 300040
     AegisName: C_Blood_Moon_Middle
@@ -261,6 +262,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Mid: true
+    ArmorLevel: 1
     View: 3081
   - Id: 300041
     AegisName: C_Blood_Moon_Lower
@@ -268,6 +270,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Low: true
+    ArmorLevel: 1
     View: 3082
   - Id: 300042
     AegisName: C_Blood_Moon_Garment
@@ -287,6 +290,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Top: true
+    ArmorLevel: 1
     View: 3083
   - Id: 300044
     AegisName: C_Nature_Spirit_Middle
@@ -294,6 +298,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Mid: true
+    ArmorLevel: 1
     View: 3084
   - Id: 300045
     AegisName: C_Nature_Spirit_Lower
@@ -301,6 +306,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Low: true
+    ArmorLevel: 1
     View: 3085
   - Id: 300046
     AegisName: C_Nature_Spirit_Garment
@@ -320,6 +326,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Top: true
+    ArmorLevel: 1
     View: 3086
   - Id: 300048
     AegisName: C_Seraph_Middle
@@ -327,6 +334,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Mid: true
+    ArmorLevel: 1
     View: 3087
   - Id: 300049
     AegisName: C_Seraph_Lower
@@ -334,6 +342,7 @@ Body:
     Type: Armor
     Locations:
       Costume_Head_Low: true
+    ArmorLevel: 1
     View: 3088
   - Id: 300050
     AegisName: C_Seraph_Garment
