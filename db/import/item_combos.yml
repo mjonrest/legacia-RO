@@ -1007,3 +1007,37 @@ Body:
           - Siroma_Card    # 4416
     Script: |
       bonus bCritAtkRate,5;
+  # Costume sets Blood Moon / Nature Spirit / Seraph (300039-300050): full set = EXP +5%, Drop +5%, HP/SP Recovery +5%.
+  - Combos:
+      - Combo:
+          - C_Blood_Moon_Upper
+          - C_Blood_Moon_Middle
+          - C_Blood_Moon_Lower
+          - C_Blood_Moon_Garment
+    Script: |
+      bonus2 bExpAddRace,RC_All,5;
+      bonus2 bDropAddRace,RC_All,5;
+      bonus bHPrecovRate,5;
+      bonus bSPrecovRate,5;
+  - Combos:
+      - Combo:
+          - C_Nature_Spirit_Upper
+          - C_Nature_Spirit_Middle
+          - C_Nature_Spirit_Lower
+          - C_Nature_Spirit_Garment
+    Script: |
+      bonus2 bExpAddRace,RC_All,5;
+      bonus2 bDropAddRace,RC_All,5;
+      bonus bHPrecovRate,5;
+      bonus bSPrecovRate,5;
+  - Combos:
+      - Combo:
+          - C_Seraph_Upper
+          - C_Seraph_Middle
+          - C_Seraph_Lower
+          - C_Seraph_Garment
+    Script: |
+      bonus2 bExpAddRace,RC_All,5;
+      bonus2 bDropAddRace,RC_All,5;
+      bonus bHPrecovRate,5;
+      bonus bSPrecovRate,5;
