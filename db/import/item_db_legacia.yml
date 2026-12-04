@@ -1,6 +1,7 @@
 # Legacia RO - "The Hollow Crown" storyline items
 # Story scripts: npc/miracle/legacia_story/
 # IDs 300025-300038.
+# Costume sets Blood Moon / Nature Spirit / Seraph: 300039-300050.
 
 Header:
   Type: ITEM_DB
@@ -245,3 +246,104 @@ Body:
     View: 56
     Script: |
       bonus2 bDropAddRace,RC_All,10;
+  # Costume sets: Blood Moon / Nature Spirit / Seraph (300039-300050).
+  # Garments show their set's aura like Costume Dark Lord Manteau (hateffect 314/315/316).
+  - Id: 300039
+    AegisName: C_Blood_Moon_Upper
+    Name: Costume Blood Moon Upper
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 3080
+  - Id: 300040
+    AegisName: C_Blood_Moon_Middle
+    Name: Costume Blood Moon Middle
+    Type: Armor
+    Locations:
+      Costume_Head_Mid: true
+    View: 3081
+  - Id: 300041
+    AegisName: C_Blood_Moon_Lower
+    Name: Costume Blood Moon Lower
+    Type: Armor
+    Locations:
+      Costume_Head_Low: true
+    View: 3082
+  - Id: 300042
+    AegisName: C_Blood_Moon_Garment
+    Name: Costume Blood Moon Garment
+    Type: Armor
+    Locations:
+      Costume_Garment: true
+    ArmorLevel: 1
+    View: 3057
+    Script: |
+      hateffect 314,true;
+    UnEquipScript: |
+      hateffect 314,false;
+  - Id: 300043
+    AegisName: C_Nature_Spirit_Upper
+    Name: Costume Nature Spirit Upper
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 3083
+  - Id: 300044
+    AegisName: C_Nature_Spirit_Middle
+    Name: Costume Nature Spirit Middle
+    Type: Armor
+    Locations:
+      Costume_Head_Mid: true
+    View: 3084
+  - Id: 300045
+    AegisName: C_Nature_Spirit_Lower
+    Name: Costume Nature Spirit Lower
+    Type: Armor
+    Locations:
+      Costume_Head_Low: true
+    View: 3085
+  - Id: 300046
+    AegisName: C_Nature_Spirit_Garment
+    Name: Costume Nature Spirit Garment
+    Type: Armor
+    Locations:
+      Costume_Garment: true
+    ArmorLevel: 1
+    View: 3058
+    Script: |
+      hateffect 315,true;
+    UnEquipScript: |
+      hateffect 315,false;
+  - Id: 300047
+    AegisName: C_Seraph_Upper
+    Name: Costume Seraph Upper
+    Type: Armor
+    Locations:
+      Costume_Head_Top: true
+    View: 3086
+  - Id: 300048
+    AegisName: C_Seraph_Middle
+    Name: Costume Seraph Middle
+    Type: Armor
+    Locations:
+      Costume_Head_Mid: true
+    View: 3087
+  - Id: 300049
+    AegisName: C_Seraph_Lower
+    Name: Costume Seraph Lower
+    Type: Armor
+    Locations:
+      Costume_Head_Low: true
+    View: 3088
+  - Id: 300050
+    AegisName: C_Seraph_Garment
+    Name: Costume Seraph Garment
+    Type: Armor
+    Locations:
+      Costume_Garment: true
+    ArmorLevel: 1
+    View: 3059
+    Script: |
+      hateffect 316,true;
+    UnEquipScript: |
+      hateffect 316,false;
