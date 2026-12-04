@@ -65,7 +65,7 @@ prontera,168,186,4	script	Hunting Board	4_BOARD3,{
 		mes "Hello, " + strcharinfo(0) + "!";
 		mes "Missions done today: ^0055FF" + .@done + "/" + .daily_max + "^000000";
 		if (callsub(S_ExpRate) != 100)
-			mes "^FF6060Weekend event: mission EXP x" + (callsub(S_ExpRate) / 100) + "." + (callsub(S_ExpRate) % 100 / 10) + "!^000000";
+			mes "^FF6060EXP event (weekend / Christmas Tree): mission EXP x" + (callsub(S_ExpRate) / 100) + "." + (callsub(S_ExpRate) % 100 / 10) + "!^000000";
 		mes " ";
 		callsub S_List;
 		next;
@@ -113,12 +113,18 @@ prontera,168,186,4	script	Hunting Board	4_BOARD3,{
 	end;
 
 // EXP multiplier in % for turn-ins: .weekend_rate on Fri/Sat/Sun
-// (same days as the Weekend Floating Exp event in floating_exp.txt).
+// (same days as the Weekend Floating Exp event in floating_exp.txt),
+// times the player's SC_PERIOD_PLUSEXP_2ND EXP buff (Christmas Tree,
+// npc/miracle/xmas_tree.txt), like monster EXP. getexp2 skips buffs.
 S_ExpRate:
+	.@er_rate = 100;
 	.@er_dow = gettime(DT_DAYOFWEEK);
 	if (.@er_dow == FRIDAY || .@er_dow == SATURDAY || .@er_dow == SUNDAY)
-		return .weekend_rate;
-	return 100;
+		.@er_rate = .weekend_rate;
+	.@er_buff = getstatus(SC_PERIOD_PLUSEXP_2ND, 1);
+	if (.@er_buff > 0)
+		.@er_rate = .@er_rate * (100 + .@er_buff) / 100;
+	return .@er_rate;
 
 // Today's date as YYYYMMDD.
 S_Today:
@@ -293,7 +299,7 @@ S_TurnIn:
 	mes "+" + callfunc("F_InsertComma", .@t_bexp) + " Base EXP";
 	mes "+" + callfunc("F_InsertComma", .@t_jexp) + " Job EXP";
 	if (.@t_rate != 100)
-		mes "^FF6060(Weekend event: x" + (.@t_rate / 100) + "." + (.@t_rate % 100 / 10) + " EXP)^000000";
+		mes "^FF6060(EXP event: x" + (.@t_rate / 100) + "." + (.@t_rate % 100 / 10) + " EXP)^000000";
 	if (.@t_bonus) {
 		mes " ";
 		mes "^0055FFAll " + .daily_max + " missions done today!^000000";
