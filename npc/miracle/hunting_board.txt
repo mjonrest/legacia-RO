@@ -477,7 +477,7 @@ OnInit:
 	// ---------------- Settings ----------------
 	.slots = 3;              // missions on the board at once (max 10)
 	.daily_max = 10;         // missions per day, per account AND per Gepard device (max 99)
-	.exp_pct = 5;            // % of next Base/Job level EXP per mission
+	.exp_pct = 100;          // % of next Base/Job level EXP per mission (100 = one full level)
 	.bonus_exp_pct = 10;     // extra % EXP when all .daily_max missions are done
 	.wm_pct = 5;             // % of the weapon's next Mastery level EXP per mission (0 = off)
 	.bonus_wm_pct = 10;      // extra % Mastery EXP when all .daily_max missions are done
