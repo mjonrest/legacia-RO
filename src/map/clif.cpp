@@ -11293,6 +11293,9 @@ void clif_parse_LoadEndAck(int32 fd,map_session_data *sd)
 	}
 
 	//homunculus [blackhole89]
+	// [Legacia] Rest the homunculus instead of spawning it on PvP / WoE / BG maps.
+	hom_rest_on_blocked_map(sd);
+
 	if( hom_is_active(sd->hd) ) {
 		if(map_addblock(sd->hd))
 			return;

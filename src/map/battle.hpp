@@ -774,6 +774,7 @@ struct Battle_Config
 	int32 item_stacking;
 	int32 hom_delay_reset_vaporize;
 	int32 hom_delay_reset_warp;
+	int32 hom_block_pvp_woe;
 	int32 alchemist_summon_setting;
 	int32 loot_range;
 	int32 assist_range;
