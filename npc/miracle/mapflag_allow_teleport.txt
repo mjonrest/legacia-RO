@@ -12,3 +12,30 @@
 // Garden of Time (Lv. 1 / Lv. 2)
 for_dun01	mapflag	noteleport	off
 for_dun02	mapflag	noteleport	off
+
+// Official pre-renewal hunting dungeons that block teleport
+// (owner choice 2026-12-11: dungeons and fields can teleport)
+// Amatsu Dungeon 1
+ama_dun01	mapflag	noteleport	off
+// Geffen Dungeon 4
+gef_dun03	mapflag	noteleport	off
+// Kiel Dungeon 1
+kh_dun01	mapflag	noteleport	off
+// Kiel Dungeon 2
+kh_kiehl01	mapflag	noteleport	off
+// Thanatos Tower 7
+tha_t07	mapflag	noteleport	off
+// Thanatos Tower 8
+tha_t08	mapflag	noteleport	off
+// Thanatos Tower 9
+tha_t09	mapflag	noteleport	off
+// Thanatos Tower 10
+tha_t10	mapflag	noteleport	off
+// Thanatos Tower 11
+tha_t11	mapflag	noteleport	off
+// Thanatos Tower 12
+tha_t12	mapflag	noteleport	off
+// Nidhoggur's Dungeon 2
+nyd_dun02	mapflag	noteleport	off
+// Sograt Desert 22 (b)
+moc_fild22b	mapflag	noteleport	off
