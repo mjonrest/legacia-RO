@@ -34,41 +34,41 @@
 function	script	Onslaught_M	{
 
 	// STR
-	bonus bStr,1 + getarg(0,0) / 32;
+	bonus bStr,(1 + getarg(0,0) / 32) * getarg(1,100) / 100;
 
 	// ATK Rate
 	bonus2 bAddClass,Class_All,
-		1 + getarg(0,0) / 7
-		+ ((1 + getarg(0,0) / 7) * readparam(bStr) / 100);
+		(1 + getarg(0,0) / 7
+		+ ((1 + getarg(0,0) / 7) * readparam(bStr) / 100)) * getarg(1,100) / 100;
 
 	// Lv 1
 	if (getarg(0,0) >= 1)
-		bonus bCritical,1 + getarg(0,0) / 20;
+		bonus bCritical,(1 + getarg(0,0) / 20) * getarg(1,100) / 100;
 
 	// Lv 2
 	if (getarg(0,0) >= 2)
 	//	bonus bBaseAtk,1 + getarg(0,0) / 4;
-		bonus bBaseAtk,getarg(0,0) * 5;
+		bonus bBaseAtk,(getarg(0,0) * 5) * getarg(1,100) / 100;
 
 	// Lv 4
 	if (getarg(0,0) >= 4)
-		bonus bAtk2,1 + getarg(0,0) / 4;
+		bonus bAtk2,(1 + getarg(0,0) / 4) * getarg(1,100) / 100;
 
 	// Lv 8
 	if (getarg(0,0) >= 8)
-		bonus bPerfectHitAddRate,1 + getarg(0,0) / 21;
+		bonus bPerfectHitAddRate,(1 + getarg(0,0) / 21) * getarg(1,100) / 100;
 
 	// Lv 16
 	if (getarg(0,0) >= 16)
-		bonus bShortAtkRate,getarg(0,0) / 4 + 1;
+		bonus bShortAtkRate,(getarg(0,0) / 4 + 1) * getarg(1,100) / 100;
 
 	// Lv 32
 	if (getarg(0,0) >= 32)
-		bonus bCritAtkRate,getarg(0,0) / 4 + 1;
+		bonus bCritAtkRate,(getarg(0,0) / 4 + 1) * getarg(1,100) / 100;
 
 	// Lv 64
 	if (getarg(0,0) >= 64)
-		bonus bAspdRate,getarg(0,0) / 22 + 1;
+		bonus bAspdRate,(getarg(0,0) / 22 + 1) * getarg(1,100) / 100;
 
 	// Lv 128
 	if (getarg(0,0) >= 128)
@@ -85,46 +85,46 @@ function	script	Onslaught_M	{
 function	script	Swiftness_M	{
 
 	// AGI
-	bonus bAgi,1 + getarg(0,0) / 32;
+	bonus bAgi,(1 + getarg(0,0) / 32) * getarg(1,100) / 100;
 
 	// ASPD Rate
 	bonus bAspdRate,
-		1 + getarg(0,0) / 7
-		+ ((1 + getarg(0,0) / 7) * readparam(bAgi) / 100);
+		(1 + getarg(0,0) / 7
+		+ ((1 + getarg(0,0) / 7) * readparam(bAgi) / 100)) * getarg(1,100) / 100;
 
 	// Lv 1
 	if (getarg(0,0) >= 1)
-		bonus bSpeedAddRate,1 + getarg(0,0) / 9;
+		bonus bSpeedAddRate,(1 + getarg(0,0) / 9) * getarg(1,100) / 100;
 
 	// Lv 2
 	if (getarg(0,0) >= 2)
-		bonus bFlee,getarg(0,0) / 3;
+		bonus bFlee,(getarg(0,0) / 3) * getarg(1,100) / 100;
 
 	// Lv 4
 	if (getarg(0,0) >= 4)
-		bonus bBaseAtk,getarg(0,0) * 5;
+		bonus bBaseAtk,(getarg(0,0) * 5) * getarg(1,100) / 100;
 
 	// Lv 8
 	if (getarg(0,0) >= 8)
-		bonus bFlee2,1 + getarg(0,0) / 33;
+		bonus bFlee2,(1 + getarg(0,0) / 33) * getarg(1,100) / 100;
 
 	// Lv 16
 	if (getarg(0,0) >= 16)
-		bonus bPerfectHitAddRate,1 + getarg(0,0) / 11;
+		bonus bPerfectHitAddRate,(1 + getarg(0,0) / 11) * getarg(1,100) / 100;
 
 	// Lv 32
 	if (getarg(0,0) >= 32)
-		bonus bCritAtkRate,getarg(0,0) / 9 - 1;
+		bonus bCritAtkRate,(getarg(0,0) / 9 - 1) * getarg(1,100) / 100;
 
 	// Lv 64
 	if (getarg(0,0) >= 64)
-		bonus bCritical,1 + getarg(0,0) / 10;
+		bonus bCritical,(1 + getarg(0,0) / 10) * getarg(1,100) / 100;
 
 	// Lv 128
 	if (getarg(0,0) >= 128)
 		bonus2 bHPDrainRate,
 			1 + getarg(0,0),
-			1 + getarg(0,0) / 24;
+			(1 + getarg(0,0) / 24) * getarg(1,100) / 100;
 
 	return;
 }
@@ -137,45 +137,45 @@ function	script	Swiftness_M	{
 function	script	Ranged_M	{
 
 	// DEX
-	bonus bDex,1 + getarg(0,0) / 32;
+	bonus bDex,(1 + getarg(0,0) / 32) * getarg(1,100) / 100;
 
 	// ATK Rate
 	bonus2 bAddClass,Class_All,
-		1 + getarg(0,0) / 7
-		+ ((1 + getarg(0,0) / 7) * readparam(bDex) / 100);
+		(1 + getarg(0,0) / 7
+		+ ((1 + getarg(0,0) / 7) * readparam(bDex) / 100)) * getarg(1,100) / 100;
 
 	// Lv 1
 	if (getarg(0,0) >= 1)
 	//	bonus bBaseAtk,getarg(0,0) / 3 + 2;
-		bonus bBaseAtk,getarg(0,0) * 5;
+		bonus bBaseAtk,(getarg(0,0) * 5) * getarg(1,100) / 100;
 
 	// Lv 2
 	if (getarg(0,0) >= 2)
-		bonus bCritical,1 + getarg(0,0) / 21;
+		bonus bCritical,(1 + getarg(0,0) / 21) * getarg(1,100) / 100;
 
 	// Lv 4
 	if (getarg(0,0) >= 4)
-		bonus bFlee,1 + getarg(0,0) / 11;
+		bonus bFlee,(1 + getarg(0,0) / 11) * getarg(1,100) / 100;
 
 	// Lv 8
 	if (getarg(0,0) >= 8)
-		bonus bAspd,1 + getarg(0,0) / 11;
+		bonus bAspd,(1 + getarg(0,0) / 11) * getarg(1,100) / 100;
 
 	// Lv 16
 	if (getarg(0,0) >= 16)
-		bonus bHit,1 + getarg(0,0) / 5;
+		bonus bHit,(1 + getarg(0,0) / 5) * getarg(1,100) / 100;
 
 	// Lv 32
 	if (getarg(0,0) >= 32)
-		bonus bLongAtkRate,getarg(0,0) / 9 - 1;
+		bonus bLongAtkRate,(getarg(0,0) / 9 - 1) * getarg(1,100) / 100;
 
 	// Lv 64
 	if (getarg(0,0) >= 64)
-		bonus bCritAtkRate,4 + getarg(0,0) / 9;
+		bonus bCritAtkRate,(4 + getarg(0,0) / 9) * getarg(1,100) / 100;
 
 	// Lv 128
 	if (getarg(0,0) >= 128)
-		bonus bAtkRange,1 + getarg(0,0) / 99;
+		bonus bAtkRange,(1 + getarg(0,0) / 99) * getarg(1,100) / 100;
 
 	return;
 }
@@ -188,43 +188,43 @@ function	script	Ranged_M	{
 function	script	Mystical_M	{
 
 	// INT
-	bonus bInt,1 + getarg(0,0) / 32;
+	bonus bInt,(1 + getarg(0,0) / 32) * getarg(1,100) / 100;
 
 	// Magic Damage Rate
 	bonus2 bMagicAddClass,Class_All,
-		1 + getarg(0,0) / 7
-		+ ((1 + getarg(0,0) / 7) * readparam(bInt) / 100);
+		(1 + getarg(0,0) / 7
+		+ ((1 + getarg(0,0) / 7) * readparam(bInt) / 100)) * getarg(1,100) / 100;
 
 	// MATK (doubled, 2x physical Base ATK scaling)
-	bonus bMatk,getarg(0,0) * 10;
+	bonus bMatk,(getarg(0,0) * 10) * getarg(1,100) / 100;
 
 	// Lv 1
 	if (getarg(0,0) >= 1)
-		bonus bSPrecovRate,1 + getarg(0,0) / 2;
+		bonus bSPrecovRate,(1 + getarg(0,0) / 2) * getarg(1,100) / 100;
 
 	// Lv 2
 	if (getarg(0,0) >= 2)
-		bonus bMaxSP,getarg(0,0) * 2 + 2;
+		bonus bMaxSP,(getarg(0,0) * 2 + 2) * getarg(1,100) / 100;
 
 	// Lv 4
 	if (getarg(0,0) >= 4)
-		bonus bCastrate,-1 - getarg(0,0) / 20;
+		bonus bCastrate,(-1 - getarg(0,0) / 20) * getarg(1,100) / 100;
 
 	// Lv 8
 	if (getarg(0,0) >= 8)
-		bonus bUseSPrate,-1 - getarg(0,0) / 21;
+		bonus bUseSPrate,(-1 - getarg(0,0) / 21) * getarg(1,100) / 100;
 
 	// Lv 16
 	if (getarg(0,0) >= 16)
-		bonus bDelayrate,-1 - getarg(0,0) / 22;
+		bonus bDelayrate,(-1 - getarg(0,0) / 22) * getarg(1,100) / 100;
 
 	// Lv 32
 	if (getarg(0,0) >= 32)
-		bonus bHealPower,1 + getarg(0,0) / 2;
+		bonus bHealPower,(1 + getarg(0,0) / 2) * getarg(1,100) / 100;
 
 	// Lv 64 (MATK rate, doubled)
 	if (getarg(0,0) >= 64)
-		bonus bMAtkrate,2 * (1 + getarg(0,0) / 7);
+		bonus bMAtkrate,(2 * (1 + getarg(0,0) / 7)) * getarg(1,100) / 100;
 
 	// Lv 128
 	if (getarg(0,0) >= 128)
@@ -372,24 +372,44 @@ function	script	WM_Apply	{
 
 
 	//=========================================================
+	// WOE / PVP MAPS: HALF EFFECT
+	//
+	// On PvP, WoE (gvg / castle) and battleground maps every
+	// mastery bonus value is multiplied by .WoEPvPRate % (set
+	// in PCSTATCALC OnInit, default 50). On/off unlocks
+	// (splash range, no cast cancel) stay as they are.
+	// Stats are recalculated on every map change, so this
+	// follows the player from map to map.
+	//=========================================================
+
+	.@wm_rate = 100;
+	.@wm_map$ = strcharinfo(3);
+
+	if (getmapflag(.@wm_map$, mf_pvp) || getmapflag(.@wm_map$, mf_gvg)
+	|| getmapflag(.@wm_map$, mf_gvg_castle) || getmapflag(.@wm_map$, mf_gvg_te)
+	|| getmapflag(.@wm_map$, mf_gvg_te_castle) || getmapflag(.@wm_map$, mf_battleground))
+		.@wm_rate = getvariableofnpc(.WoEPvPRate, "PCSTATCALC");
+
+
+	//=========================================================
 	// APPLY MASTERY
 	//=========================================================
 
 	if (.@right_mastery$ == "Onslaught")
 
-		callfunc("Onslaught_M",.@right_level);
+		callfunc("Onslaught_M",.@right_level,.@wm_rate);
 
 	else if (.@right_mastery$ == "Swiftness")
 
-		callfunc("Swiftness_M",.@right_level);
+		callfunc("Swiftness_M",.@right_level,.@wm_rate);
 
 	else if (.@right_mastery$ == "Ranged")
 
-		callfunc("Ranged_M",.@right_level);
+		callfunc("Ranged_M",.@right_level,.@wm_rate);
 
 	else if (.@right_mastery$ == "Mystical")
 
-		callfunc("Mystical_M",.@right_level);
+		callfunc("Mystical_M",.@right_level,.@wm_rate);
 
 
 	return;
@@ -757,6 +777,10 @@ OnWeaponInfo:
 	if (getbattleflag("feature.autohunt"))
 		dispbottom "Autohunt penalty: you earn " + getbattleflag("autohunt_exp_rate") + "% EXP, " + getbattleflag("autohunt_drop_rate") + "% drop rate and " + getbattleflag("autohunt_mastery_rate") + "% Mastery EXP while autohunting" + (isautohunting() ? " (autohunt is ON)." : ".");
 
+	// Reduced mastery bonuses on PvP / WoE maps
+	if (.WoEPvPRate < 100)
+		dispbottom "PvP / WoE: mastery bonuses work at " + .WoEPvPRate + "% on PvP, WoE and Battleground maps.";
+
 	end;
 
 
@@ -925,6 +949,7 @@ OnNPCKillEvent:
 	if ( getstatus(SC_JEXPBOOST,0)){
 	set .@bonus,(.@exp + (.@exp/2)) * (.@wLv * .wLvBonus);
 	}
+	.@bonus = .@bonus * .MasteryExpRate / 100;
 
 	callsub L_AddExp, .@M$, .@bonus;
 
@@ -1093,6 +1118,15 @@ OnInit:
 	.wLvBonus = 10;		// multiplier from monster Job EXP
 
 	.PartyShare = 50;	// % of killer's mastery EXP shared with party (0 = off)
+
+	.WoEPvPRate = 50;	// % of mastery bonuses on PvP / WoE / battleground maps
+
+	// Mastery EXP rate in % (applied after the monster Job EXP,
+	// which already includes the server job_exp_rate).
+	// 5 = at 100x server rates players earn the same mastery
+	// EXP as they did at 5x (100x * 5% = 5x). Weekend double
+	// EXP still doubles mastery EXP.
+	.MasteryExpRate = 5;
 
 
 	//=========================================================

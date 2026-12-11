@@ -4075,7 +4075,6 @@ Body:
       BuyingStore: true
     Script: |
       bonus bHit,100;
-      bonus2 bSkillAtk,"MC_MAMMONITE",30;
   - Id: 4122
     AegisName: Deviruchi_Card
     Name: Deviruchi Card
@@ -4227,10 +4226,6 @@ Body:
     Script: |
       bonus bNoGemStone;
       bonus bUseSPrate,25;
-      if ( Class == Job_Ninja ){
-          bonus bMatk,5*SwiftnessMaster;
-          bonus bMatkRate,SwiftnessMaster/4;
-      }
   - Id: 4133
     AegisName: Daydric_Card
     Name: Raydric Card
@@ -4254,7 +4249,7 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus2 bSpDrainRate,100,5;
+      bonus2 bSPDrainRate,100,5;
   - Id: 4135
     AegisName: Orc_Load_Card
     Name: Orc Lord Card
@@ -4352,8 +4347,7 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus bAspd,5;
-      bonus bCritAtkRate,30;
+      bonus bAspdRate,10;
   - Id: 4143
     AegisName: Orc_Hero_Card
     Name: Orc Hero Card
@@ -4381,7 +4375,6 @@ Body:
       BuyingStore: true
     Script: |
       bonus bRestartFullRecover;
-      bonus bMaxHPrate,10; bonus bMaxSPrate,10;
   - Id: 4145
     AegisName: Berzebub_Card
     Name: Berzebub Card
@@ -4432,8 +4425,7 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus bUseSPrate,-30;
-      bonus2 bSkillAtk,"ASC_BREAKER",50; 
+      bonus bUseSPrate,-30; 
   - Id: 4149
     AegisName: Gargoyle_Card
     Name: Gargoyle Card
@@ -6874,7 +6866,6 @@ Body:
       bonus bInt,3;
       bonus2 bResEff,Eff_Blind,10000;
       bonus2 bResEff,Eff_Curse,10000;
-      bonus2 bSkillAtk,"WZ_METEOR",50; bonus2 bSkillAtk,"WZ_VERMILION",50; bonus2 bSkillAtk,"WZ_STORMGUST",50;
   - Id: 4331
     AegisName: Heater_Card
     Name: Heater Card
@@ -7033,7 +7024,6 @@ Body:
       bonus bVit,3;
       bonus bUnbreakableArmor;
       bonus bNoKnockback;
-      bonus2 bSubClass,Class_Normal,30;
   - Id: 4343
     AegisName: Mole_Card
     Name: Holden Card
@@ -7450,9 +7440,8 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus bHealPower,50;
+      bonus bHealPower,30;
       bonus bUseSPrate,15;
-      bonus bNoGemStone;
   - Id: 4373
     AegisName: Chung_E_Card
     Name: Green Maiden Card
@@ -8180,7 +8169,7 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus bBaseAtk,100;
+      bonus bBaseAtk,25;
       autobonus "{ bonus bAspdRate,100; }",5,10000,0,"{ specialeffect2 EF_POTION_BERSERK; }";
   - Id: 4426
     AegisName: Byorgue_Card
@@ -8253,9 +8242,9 @@ Body:
     Flags:
       BuyingStore: true
     Script: |
-      bonus bBaseAtk,(JobLevel);
-      bonus bCritical,(JobLevel);
-      bonus bHit,(JobLevel);
+      bonus bBaseAtk,(JobLevel/10);
+      bonus bCritical,(JobLevel/10);
+      bonus bHit,(JobLevel/10);
       bonus3 bAutoSpellWhenHit,"NPC_EARTHQUAKE",2,10;
   - Id: 4431
     AegisName: Kasa_Card
