@@ -291,6 +291,47 @@ int32 hom_vaporize(map_session_data *sd, int32 flag)
 }
 
 /**
+* [Legacia] Is homunculus use blocked on this map?
+* Blocked on PvP, WoE (gvg / castle / TE) and Battleground maps
+* when battle config 'hom_block_pvp_woe' is on.
+* @param m: Map ID
+*/
+bool hom_blocked_map(int16 m)
+{
+	if (!battle_config.hom_block_pvp_woe || m < 0)
+		return false;
+
+	map_data *mapdata = map_getmapdata(m);
+
+	if (mapdata == nullptr)
+		return false;
+
+	return mapdata->getMapFlag(MF_PVP) || mapdata_flag_gvg2(mapdata) || mapdata->getMapFlag(MF_BATTLEGROUND);
+}
+
+/**
+* [Legacia] Put an active homunculus to rest (like Vaporize, without the
+* 80% HP rule) when its master is on a blocked map.
+* @param sd: Master
+* @return true if the homunculus was put to rest
+*/
+bool hom_rest_on_blocked_map(map_session_data *sd)
+{
+	if (sd == nullptr || !hom_is_active(sd->hd) || !hom_blocked_map(sd->m))
+		return false;
+
+	if (status_isdead(*sd->hd))
+		return false;
+
+	// flag HOM_ST_ACTIVE (0) skips the HP check and sets HOM_ST_REST.
+	if (!hom_vaporize(sd, HOM_ST_ACTIVE) && sd->hd->homunculus.vaporize != HOM_ST_REST)
+		return false;
+
+	clif_displaymessage(sd->fd, "Your homunculus was put to rest. Homunculus can't be used on PvP, WoE and Battleground maps.");
+	return true;
+}
+
+/**
 * Delete a homunculus, completely "killing it".
 * @param hd
 */
@@ -1142,6 +1183,12 @@ bool hom_call(map_session_data *sd)
 {
 	homun_data *hd;
 
+	// [Legacia] No homunculus on PvP / WoE / Battleground maps.
+	if (hom_blocked_map(sd->m)) {
+		clif_displaymessage(sd->fd, "Homunculus can't be called on PvP, WoE and Battleground maps.");
+		return false;
+	}
+
 	if (!sd->status.hom_id) //Create a new homun.
 		return hom_create_request(sd, HM_CLASS_BASE + rnd_value(0, 7)) ;
 
@@ -1233,6 +1280,10 @@ int32 hom_recv_data(uint32 account_id, struct s_homunculus *sh, int32 flag)
 	if (created)
 		status_percent_heal(hd, 100, 100);
 
+	// [Legacia] Loaded while standing on a PvP / WoE / BG map: keep it resting.
+	if (sd->prev != nullptr)
+		hom_rest_on_blocked_map(sd);
+
 	if(hd && hd->homunculus.hp && !hd->homunculus.vaporize && hd->prev == nullptr && sd->prev != nullptr)
 	{
 		if(map_addblock(hd))
@@ -1319,6 +1370,12 @@ int32 hom_ressurect(map_session_data* sd, unsigned char per, int16 x, int16 y)
 
 	if (!sd->status.hom_id)
 		return 0; // no homunculus
+
+	// [Legacia] No homunculus on PvP / WoE / Battleground maps.
+	if (hom_blocked_map(sd->m)) {
+		clif_displaymessage(sd->fd, "Homunculus can't be revived on PvP, WoE and Battleground maps.");
+		return 0;
+	}
 
 	if (!sd->hd) //Load homun data;
 		return intif_homunculus_requestload(sd->status.account_id, sd->status.hom_id);
