@@ -1,0 +1,14 @@
+//===== Legacia Script =======================================
+//= Allow Fly Wing / Teleport on hunting maps
+//===== Description: =========================================
+//= Some newer (renewal) hunting maps get "noteleport" from
+//= copied mapflag files. This file is loaded last (from
+//= scripts_custom.conf), so "off" here wins and players can
+//= use Fly Wing, Teleport and @autohunt teleport again.
+//= Keep towns, instances, MVP/boss rooms, events and WoE
+//= blocked; only add normal hunting dungeons/fields here.
+//============================================================
+
+// Garden of Time (Lv. 1 / Lv. 2)
+for_dun01	mapflag	noteleport	off
+for_dun02	mapflag	noteleport	off
