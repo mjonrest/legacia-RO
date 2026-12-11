@@ -10,7 +10,7 @@
 			"[System]: You can get Random Option from every equipment drop by Monster",
 			"[System]: Costumes obtain from Gacha and Monster is not tradeable.",
 			"[System]: You can use autohunt by using command @ah, 1 hr free everyday",
-			"[System]: Visit the Hunting Board in Prontera (168, 186) for daily EXP missions. Check progress with @mission";
+			"[System]: Weapon mastery (@wi) bonuses work at half strength on PvP and WoE maps";
 		.news_list_size = getarraysize(.news_list$);
 		initnpctimer;
 		

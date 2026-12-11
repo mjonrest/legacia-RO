@@ -1150,28 +1150,4 @@ Body:
       bonus bHit,10;
       bonus2 bAddSize,Size_Large,30;
       autobonus "{ bonus bAspdRate,100; }",1,7000,BF_WEAPON,"{ specialeffect2 EF_POTION_BERSERK; }";
-  - Combos:
-      - Combo:
-          - Atroce_Card
-          - Sword_Guardian_Card
-    Script: |
-      bonus2 bSkillAtk,62,50;
-  - Combos:
-      - Combo:
-          - Drake_Card
-          - Minorous_Card
-    Script: |
-      bonus2 bAddSize,Size_Large,50;
-  - Combos:
-      - Combo:
-          - Drake_Card
-          - Skel_Worker_Card
-    Script: |
-      bonus2 bAddSize,Size_Medium,50;
-  - Combos:
-      - Combo:
-          - Drake_Card
-          - Desert_Wolf_Card
-    Script: |
-      bonus2 bAddSize,Size_Small,50;
 
