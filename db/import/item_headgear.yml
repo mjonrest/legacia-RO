@@ -1458,7 +1458,8 @@ Body:
     EquipLevelMin: 10
     View: 603
     Script: |
-      skill "MC_OVERCHARGE",2;
+      bonus2 bGetZenyNum,-10,10;
+      bonus bDelayrate,10;
   - Id: 5675
     AegisName: Poring_Letter
     Name: Poring Letter
