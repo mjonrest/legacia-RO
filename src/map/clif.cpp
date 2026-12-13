@@ -13335,6 +13335,12 @@ void clif_parse_skill_toid( map_session_data* sd, uint16 skill_id, uint16 skill_
 		return;
 	}
 
+	// [Legacia] Homunculus / mercenary skills wait while the master is in an NPC dialog.
+	// The client's homunculus AI keeps casting on its own, and those skills (with
+	// their fail messages / emotions / buffs on the master) broke open NPC menus.
+	if( sd->npc_id && ( SKILL_CHK_HOMUN(skill_id) || SKILL_CHK_MERC(skill_id) ) )
+		return;
+
 	if( SKILL_CHK_HOMUN(skill_id) ) {
 		clif_parse_UseSkillToId_homun(sd->hd, sd, tick, skill_id, skill_lv, target_id);
 		return;
@@ -13460,6 +13466,10 @@ static void clif_parse_UseSkillToPosSub( int32 fd, map_session_data& sd, uint16 
 		clif_msg( sd, MSI_BUSY );
 		return;
 	}
+
+	// [Legacia] Homunculus / mercenary skills wait while the master is in an NPC dialog.
+	if( sd.npc_id && ( SKILL_CHK_HOMUN(skill_id) || SKILL_CHK_MERC(skill_id) ) )
+		return;
 
 	if( SKILL_CHK_HOMUN(skill_id) ) {
 		clif_parse_UseSkillToPos_homun(sd.hd, &sd, tick, skill_id, skill_lv, x, y, skillmoreinfo);
