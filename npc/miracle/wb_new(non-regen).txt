@@ -9,7 +9,7 @@ prontera,136,171,4	script	World Boss	10308,{
 	set .@kills, 15000;
 
 	// Damage required to qualify for a reward (1,000,000 = 1M)
-	set .min_damage, 100000;
+	set .min_damage, 0;
 
 	// Reward list: { ItemID, min_amount, max_amount, drop_rate (0-100) }
 	// Example: 501 (10% chance), 502 (5% chance)
